@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoVision AI — Intelligent Litter Detection & Environmental Hotspot Mapping</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#F0FDF4',
+              100: '#DCFCE7',
+              600: '#16A34A',
+              700: '#15803D',
+              800: '#166534',
+              900: '#14532D'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Leaflet Heatmap Plugin -->
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Custom Professional Stylesheet -->
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-emerald-600 selection:text-white font-sans">
+
+  <!-- Header / Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-xs site-header">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 min-h-[4.25rem] flex items-center justify-between gap-4">
+      
+      <!-- Brand Logo & Title -->
+      <div class="flex items-center space-x-3.5 cursor-pointer shrink-0" onclick="switchTab('scanner')">
+        <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center shadow-xs ring-2 ring-emerald-100/60">
+          <i data-lucide="scan-line" class="w-5 h-5"></i>
+        </div>
+        <div class="flex flex-col justify-center">
+          <div class="flex items-center space-x-2">
+            <span class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">EcoVision <span class="text-emerald-700">AI</span></span>
+            <span class="inline-flex items-center px-2 py-0.5 text-[10px] font-semibold tracking-wide rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200/80">Campus Edition</span>
+          </div>
+          <p class="text-[11px] text-slate-500 font-medium tracking-tight hidden md:block leading-none mt-1">Environmental Intelligence & Hotspot Analytics</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="hidden lg:flex items-center space-x-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/80 shadow-2xs shrink-0">
+        <button onclick="switchTab('scanner')" id="tab-btn-scanner" class="tab-btn active px-3 py-1.5 xl:px-3.5 xl:py-2 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 bg-white text-emerald-800 shadow-xs">
+          <i data-lucide="scan" class="w-3.5 h-3.5"></i>
+          <span>AI Scanner</span>
+        </button>
+        <button onclick="switchTab('map')" id="tab-btn-map" class="tab-btn px-3 py-1.5 xl:px-3.5 xl:py-2 rounded-lg text-xs font-medium transition flex items-center space-x-1.5 text-slate-600 hover:text-slate-900">
+          <i data-lucide="map" class="w-3.5 h-3.5"></i>
+          <span>Hotspot Map</span>
+        </button>
+        <button onclick="switchTab('hotspots')" id="tab-btn-hotspots" class="tab-btn px-3 py-1.5 xl:px-3.5 xl:py-2 rounded-lg text-xs font-medium transition flex items-center space-x-1.5 text-slate-600 hover:text-slate-900">
+          <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+          <span class="hidden 2xl:inline">Hotspot Intelligence</span>
+          <span class="2xl:hidden">Hotspot Intel</span>
+        </button>
+        <button onclick="switchTab('dispatch')" id="tab-btn-dispatch" class="tab-btn px-3 py-1.5 xl:px-3.5 xl:py-2 rounded-lg text-xs font-medium transition flex items-center space-x-1.5 text-slate-600 hover:text-slate-900">
+          <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
+          <span class="hidden 2xl:inline">Cleanup & Verification</span>
+          <span class="2xl:hidden">Cleanup & Audit</span>
+        </button>
+        <button onclick="switchTab('analytics')" id="tab-btn-analytics" class="tab-btn px-3 py-1.5 xl:px-3.5 xl:py-2 rounded-lg text-xs font-medium transition flex items-center space-x-1.5 text-slate-600 hover:text-slate-900">
+          <i data-lucide="bar-chart-2" class="w-3.5 h-3.5"></i>
+          <span>Analytics</span>
+        </button>
+        <button onclick="switchTab('supervisor')" id="tab-btn-supervisor" class="tab-btn px-3 py-1.5 xl:px-3.5 xl:py-2 rounded-lg text-xs font-medium transition flex items-center space-x-1.5 text-slate-600 hover:text-slate-900 relative">
+          <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-rose-600"></i>
+          <span>Supervisor Alerts</span>
+          <span id="nav-alert-count-badge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-rose-600 text-white alert-pulse-dot">0</span>
+        </button>
+      </nav>
+
+      <!-- Right Header Actions -->
+      <div class="flex items-center space-x-2 sm:space-x-2.5 shrink-0">
+        
+        <!-- Supervisor Account Quick Pill -->
+        <button onclick="switchTab('supervisor')" class="hidden sm:flex items-center space-x-2 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100/90 border border-slate-200/90 text-xs font-medium text-slate-700 transition" title="College Supervisor Account (Dr. Sarah Mitchell)">
+          <div class="w-6 h-6 rounded-lg bg-emerald-800 text-white font-bold text-[10px] flex items-center justify-center ring-2 ring-emerald-100/80">
+            SM
+          </div>
+          <div class="text-left hidden md:block leading-tight">
+            <span class="block text-xs font-semibold text-slate-800">Dr. Sarah Mitchell</span>
+            <span class="block text-[10px] text-slate-500 font-normal">Supervisor</span>
+          </div>
+          <span id="header-alert-pill" class="hidden px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700 flex items-center">
+            Alert
+          </span>
+        </button>
+
+        <div class="hidden sm:block h-5 w-px bg-slate-200"></div>
+
+        <!-- Quick Export Dropdown -->
+        <div class="relative group">
+          <button class="px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/90 text-xs font-medium text-slate-700 flex items-center space-x-1.5 transition shadow-2xs">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-slate-600"></i>
+            <span class="hidden md:inline">Export</span>
+            <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400"></i>
+          </button>
+          <div class="absolute right-0 mt-2 w-52 bg-white border border-slate-200 rounded-xl shadow-lg py-1 hidden group-hover:block z-50">
+            <a href="/api/export/csv" class="flex items-center space-x-2 px-3 py-2 text-xs text-slate-700 hover:bg-slate-50">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+              <span>Download CSV (Reports)</span>
+            </a>
+            <a href="/api/export/geojson" target="_blank" class="flex items-center space-x-2 px-3 py-2 text-xs text-slate-700 hover:bg-slate-50">
+              <i data-lucide="globe" class="w-4 h-4 text-blue-600"></i>
+              <span>Export GeoJSON (GIS)</span>
+            </a>
+            <button onclick="printExecutiveReport()" class="w-full text-left flex items-center space-x-2 px-3 py-2 text-xs text-slate-700 hover:bg-slate-50">
+              <i data-lucide="printer" class="w-4 h-4 text-slate-600"></i>
+              <span>Print Summary Report</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Formula Guide Button -->
+        <button onclick="openFormulaModal()" class="p-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-600 hover:text-slate-900 transition shadow-2xs" title="Scoring & Mathematical Formulation Guide">
+          <i data-lucide="help-circle" class="w-4 h-4"></i>
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- Mobile Navigation Bar -->
+    <div class="lg:hidden flex overflow-x-auto px-4 py-2 border-t border-slate-200/80 bg-white space-x-1.5">
+      <button onclick="switchTab('scanner')" id="mobile-tab-btn-scanner" class="mobile-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white whitespace-nowrap">AI Scanner</button>
+      <button onclick="switchTab('map')" id="mobile-tab-btn-map" class="mobile-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 whitespace-nowrap">Map</button>
+      <button onclick="switchTab('hotspots')" id="mobile-tab-btn-hotspots" class="mobile-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 whitespace-nowrap">Hotspots</button>
+      <button onclick="switchTab('dispatch')" id="mobile-tab-btn-dispatch" class="mobile-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 whitespace-nowrap">Cleanup</button>
+      <button onclick="switchTab('analytics')" id="mobile-tab-btn-analytics" class="mobile-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 whitespace-nowrap">Analytics</button>
+      <button onclick="switchTab('supervisor')" id="mobile-tab-btn-supervisor" class="mobile-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 whitespace-nowrap flex items-center">
+        <span>Supervisor Alerts</span>
+        <span class="ml-1.5 w-2 h-2 rounded-full bg-rose-600"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+
+    <!-- ======================================================== -->
+    <!-- TAB 1: AI LITTER SCANNER & IMAGE ANALYSIS                -->
+    <!-- ======================================================== -->
+    <div id="tab-scanner" class="tab-content block space-y-6">
+      
+      <!-- Top Banner -->
+      <div class="clean-card p-6 bg-white border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center space-x-2.5">
+            <span class="p-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">
+              <i data-lucide="scan" class="w-5 h-5"></i>
+            </span>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">AI-Powered Litter Detection & Analysis</h1>
+          </div>
+          <p class="text-slate-600 text-sm mt-1 max-w-2xl">
+            Upload public space imagery (JPG, PNG, WEBP) to execute computer vision inference, classify discarded waste items, extract GPS metadata, and calculate environmental severity.
+          </p>
+        </div>
+        <div class="flex items-center space-x-2 self-start md:self-center">
+          <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/90 shadow-2xs">
+            <span class="w-2 h-2 rounded-full bg-emerald-600 mr-2 alert-pulse-dot"></span>
+            YOLOv8 Neural Detection Active
+          </span>
+        </div>
+      </div>
+
+      <!-- Emergency High Litter Alert Banner in Scanner (Shown if detected quantity exceeds threshold) -->
+      <div id="scanner-emergency-alert-banner" class="hidden p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 flex items-start space-x-3.5">
+        <div class="w-9 h-9 rounded-lg bg-rose-100 flex items-center justify-center text-rose-700 flex-shrink-0 mt-0.5">
+          <i data-lucide="alert-octagon" class="w-5 h-5"></i>
+        </div>
+        <div class="flex-1">
+          <div class="flex items-center justify-between flex-wrap gap-1">
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-800">EMERGENCY NOTIFICATION DISPATCHED • HIGH LITTER ALERT</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-600 text-white">Dispatched to College Supervisor</span>
+          </div>
+          <p id="scanner-alert-qty-text" class="text-xs text-rose-800 mt-1 font-medium">
+            Litter quantity exceeds safety threshold (4 items). Automated notification transmitted to College Supervisor Dr. Sarah Mitchell for immediate inspection.
+          </p>
+          <div class="mt-2.5 flex items-center space-x-2">
+            <button onclick="switchTab('supervisor')" class="px-3.5 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-semibold text-xs transition flex items-center space-x-1.5">
+              <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+              <span>Open Supervisor Portal & Acknowledge Alert →</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Benchmark Sample Selector Strip -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider flex items-center">
+            <i data-lucide="layers" class="w-3.5 h-3.5 mr-1.5 text-emerald-700"></i>
+            Benchmark Test Presets (Instant Demonstration)
+          </span>
+          <span class="text-xs text-slate-500">Click any preset to test AI detection instantly</span>
+        </div>
+        <div id="sample-presets-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <!-- Populated by JavaScript -->
+        </div>
+      </div>
+
+      <!-- Main Two-Column Scanner Interface -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Column: Upload & Report Metadata (5 cols) -->
+        <div class="lg:col-span-5 space-y-5">
+          
+          <!-- Image Dropzone Card -->
+          <div class="clean-card p-5 bg-white border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between">
+              <label class="text-sm font-semibold text-slate-900 flex items-center">
+                <i data-lucide="upload-cloud" class="w-4 h-4 mr-2 text-emerald-700"></i>
+                Upload Photographic Evidence
+              </label>
+              <button onclick="triggerWebcamModal()" class="text-xs text-slate-600 hover:text-emerald-700 flex items-center transition">
+                <i data-lucide="camera" class="w-3.5 h-3.5 mr-1"></i> Use Camera
+              </button>
+            </div>
+
+            <!-- Drag & Drop Zone -->
+            <div id="drop-zone" class="border-2 border-dashed border-slate-300 hover:border-emerald-700 bg-slate-50/80 hover:bg-emerald-50/30 rounded-xl p-6 text-center cursor-pointer transition flex flex-col items-center justify-center min-h-[160px]">
+              <input type="file" id="image-input" accept="image/jpeg,image/png,image/webp" class="hidden">
+              <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mb-3 text-slate-500">
+                <i data-lucide="image-plus" class="w-6 h-6 text-emerald-700"></i>
+              </div>
+              <p class="text-sm font-medium text-slate-800">Drag & drop photo here, or <span class="text-emerald-700 underline font-semibold">browse files</span></p>
+              <p class="text-xs text-slate-500 mt-1">Supports JPG, JPEG, PNG, WEBP (Up to 16 MB)</p>
+            </div>
+
+            <!-- Selected File Info Pill -->
+            <div id="file-info-pill" class="hidden flex items-center justify-between bg-slate-100 px-3.5 py-2 rounded-lg text-xs border border-slate-200">
+              <span id="file-info-name" class="truncate max-w-[220px] font-medium text-slate-800">image.jpg</span>
+              <span id="file-info-size" class="text-slate-500">1.2 MB</span>
+            </div>
+
+            <!-- Run AI Inference Button -->
+            <button id="btn-run-detect" onclick="executeImageDetection()" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm shadow-xs flex items-center justify-center space-x-2 transition disabled:opacity-50 disabled:cursor-not-allowed">
+              <i data-lucide="cpu" class="w-4 h-4"></i>
+              <span>Execute Real AI Detection</span>
+            </button>
+          </div>
+
+          <!-- Geographical Location Selector Card -->
+          <div class="clean-card p-5 bg-white border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between">
+              <label class="text-sm font-semibold text-slate-900 flex items-center">
+                <i data-lucide="map-pin" class="w-4 h-4 mr-2 text-emerald-700"></i>
+                Geographical Observation Location
+              </label>
+              <span id="gps-status-badge" class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                Manual / Preset
+              </span>
+            </div>
+
+            <!-- EXIF Notification if auto-detected -->
+            <div id="exif-alert-box" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-start space-x-2">
+              <i data-lucide="check-circle" class="w-4 h-4 text-emerald-700 flex-shrink-0 mt-0.5"></i>
+              <span>Auto-extracted authentic GPS coordinates and timestamp directly from image EXIF metadata!</span>
+            </div>
+
+            <!-- Landmark Quick Selector -->
+            <div>
+              <label class="text-xs text-slate-600 mb-1 block font-medium">MITAOE Campus Landmark Preset</label>
+              <select id="landmark-select" onchange="onLandmarkSelect(this.value)" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-emerald-700">
+                <option value="custom">-- Select MITAOE Campus Zone (Alandi, Pune) --</option>
+                <option value="quad">MITAOE Main Building & Central Courtyard (18.674744, 73.892006)</option>
+                <option value="cafeteria">MITAOE Campus Canteen & Dining Area (18.674184, 73.891932)</option>
+                <option value="promenade">Alandi Road Main Gate & Walkway (18.675450, 73.891350)</option>
+                <option value="transit">MITAOE Student Parking & Bus Bay (18.675600, 73.892650)</option>
+                <option value="science">Engineering Workshop & Lab Lawn (18.674250, 73.892750)</option>
+                <option value="athletic">MITAOE Sports Ground & Garden (18.673850, 73.891250)</option>
+              </select>
+            </div>
+
+            <!-- Latitude & Longitude Inputs -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs text-slate-600 mb-1 block font-medium">Latitude (°N)</label>
+                <input type="number" step="0.000001" id="input-lat" value="18.674744" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono text-slate-800 focus:outline-none focus:border-emerald-700">
+              </div>
+              <div>
+                <label class="text-xs text-slate-600 mb-1 block font-medium">Longitude (°E)</label>
+                <input type="number" step="0.000001" id="input-lng" value="73.892006" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono text-slate-800 focus:outline-none focus:border-emerald-700">
+              </div>
+            </div>
+
+            <!-- Location Actions -->
+            <div class="flex items-center space-x-2 pt-1">
+              <button onclick="useCurrentGeolocation()" class="flex-1 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-xs font-medium text-slate-700 flex items-center justify-center space-x-1.5 transition">
+                <i data-lucide="navigation" class="w-3.5 h-3.5 text-blue-600"></i>
+                <span>Use My Device GPS</span>
+              </button>
+              <button onclick="switchTabAndPickMapPin()" class="flex-1 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-xs font-medium text-slate-700 flex items-center justify-center space-x-1.5 transition">
+                <i data-lucide="crosshair" class="w-3.5 h-3.5 text-emerald-700"></i>
+                <span>Pick on Map</span>
+              </button>
+            </div>
+
+            <!-- Location Title & Notes -->
+            <div class="space-y-2 pt-1 border-t border-slate-200">
+              <div>
+                <label class="text-xs text-slate-600 mb-1 block font-medium">Location Label / Zone</label>
+                <input type="text" id="input-location-name" value="MITAOE Main Building & Central Courtyard" placeholder="e.g. MITAOE Canteen Entrance" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-emerald-700">
+              </div>
+              <div>
+                <label class="text-xs text-slate-600 mb-1 block font-medium">Field Inspector Notes</label>
+                <textarea id="input-report-notes" rows="2" placeholder="e.g. Heavy bottle scatter near recycling container; overflow after lunchtime event." class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-emerald-700"></textarea>
+              </div>
+            </div>
+
+            <!-- Log to Database Button -->
+            <button id="btn-save-report" onclick="submitEnvironmentalReport()" disabled class="w-full py-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 font-semibold text-sm flex items-center justify-center space-x-2 transition disabled:opacity-50 disabled:cursor-not-allowed">
+              <i data-lucide="database" class="w-4 h-4"></i>
+              <span>Log Observation to Hotspot Map</span>
+            </button>
+
+          </div>
+
+        </div>
+
+        <!-- Right Column: Visual Analysis & AI Severity Metrics (7 cols) -->
+        <div class="lg:col-span-7 space-y-5">
+          
+          <!-- Image Display Card with Split Slider / Tabs -->
+          <div class="clean-card p-5 bg-white border border-slate-200 space-y-4">
+            
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div class="flex items-center space-x-2">
+                <span class="text-sm font-semibold text-slate-900">Visual Evidence & Inference Overlay</span>
+                <span id="active-engine-badge" class="px-2 py-0.5 rounded text-[11px] font-mono bg-blue-50 text-blue-700 border border-blue-200">
+                  Engine: YOLOv8 Neural Litter Engine (TACO Weights)
+                </span>
+              </div>
+              
+              <!-- View mode toggle buttons -->
+              <div class="flex items-center space-x-1 bg-slate-100 p-1 rounded-lg border border-slate-200 text-xs">
+                <button onclick="setImageDisplayMode('annotated')" id="btn-view-annotated" class="px-2.5 py-1 rounded bg-emerald-700 text-white font-semibold shadow-xs">
+                  Annotated AI
+                </button>
+                <button onclick="setImageDisplayMode('original')" id="btn-view-original" class="px-2.5 py-1 rounded text-slate-600 hover:text-slate-900">
+                  Original
+                </button>
+                <button onclick="setImageDisplayMode('split')" id="btn-view-split" class="px-2.5 py-1 rounded text-slate-600 hover:text-slate-900">
+                  Split Slider
+                </button>
+              </div>
+            </div>
+
+            <!-- Main Image Canvas Container -->
+            <div id="image-display-frame" class="relative w-full aspect-[4/3] max-h-[460px] bg-slate-100 rounded-xl overflow-hidden flex items-center justify-center border border-slate-200">
+              
+              <!-- Placeholder State -->
+              <div id="image-placeholder" class="text-center p-6 space-y-3">
+                <div class="w-16 h-16 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-center mx-auto text-slate-400">
+                  <i data-lucide="scan-line" class="w-8 h-8 text-emerald-700"></i>
+                </div>
+                <div>
+                  <h3 class="text-base font-semibold text-slate-800">Ready for YOLOv8 AI Analysis</h3>
+                  <p class="text-xs text-slate-500 max-w-sm mt-1">
+                    Select a benchmark preset above or upload a photograph to detect litter items and draw bounding boxes.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Single Image View (Original or Annotated) -->
+              <img id="main-display-img" src="" alt="Analysis Preview" class="hidden w-full h-full object-contain">
+
+              <!-- Split Comparison Slider -->
+              <div id="split-compare-box" class="hidden absolute inset-0 w-full h-full">
+                <!-- Base Annotated Image -->
+                <img id="split-annotated-img" src="" alt="Annotated" class="absolute inset-0 w-full h-full object-contain">
+                <!-- Overlay Original Image clipped by slider width -->
+                <div id="split-overlay-div" class="absolute inset-0 overflow-hidden border-r-2 border-emerald-700">
+                  <img id="split-original-img" src="" alt="Original" class="absolute inset-0 w-full h-full object-contain">
+                </div>
+                <!-- Range Slider Control -->
+                <input type="range" id="split-slider-range" min="0" max="100" value="50" oninput="updateSplitSlider(this.value)" class="absolute inset-x-4 bottom-4 z-30 cursor-pointer accent-emerald-700 opacity-90 hover:opacity-100">
+              </div>
+
+              <!-- Loading Spinner Overlay -->
+              <div id="inference-loading-overlay" class="hidden absolute inset-0 bg-white/85 backdrop-blur-xs flex flex-col items-center justify-center z-40 space-y-3">
+                <div class="w-10 h-10 border-4 border-emerald-700 border-t-transparent rounded-full animate-spin"></div>
+                <p class="text-sm font-semibold text-slate-800">Executing YOLOv8 Neural Inference...</p>
+                <p class="text-xs text-slate-500">Localizing litter objects & extracting neural bounding boxes</p>
+              </div>
+
+            </div>
+
+            <!-- Clean Status Alert (Shows when 0 litter is found) -->
+            <div id="clean-alert-banner" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center justify-between">
+              <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700">
+                  <i data-lucide="shield-check" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900">Clean Environment Verified!</h4>
+                  <p class="text-xs text-slate-600">No supported litter or discarded waste objects detected in this photograph.</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded bg-emerald-700 text-white font-semibold text-xs">0 Items • Clean</span>
+            </div>
+
+          </div>
+
+          <!-- Detection Statistics & Severity Gauge Card -->
+          <div id="detection-metrics-card" class="clean-card p-5 bg-white border border-slate-200 space-y-4">
+            
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-slate-900 flex items-center">
+                <i data-lucide="gauge" class="w-4 h-4 mr-2 text-emerald-700"></i>
+                Litter Severity & Impact Assessment
+              </h3>
+              <button onclick="openFormulaModal()" class="text-xs text-emerald-700 hover:text-emerald-800 flex items-center font-medium">
+                <i data-lucide="info" class="w-3.5 h-3.5 mr-1"></i> Explain Calculation
+              </button>
+            </div>
+
+            <!-- Severity Score & Classification KPI Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              
+              <!-- Severity Gauge -->
+              <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-center">
+                <span class="text-xs text-slate-500 block mb-1">Severity Score</span>
+                <span id="metric-severity-score" class="text-2xl font-bold text-slate-900">--</span>
+                <span class="text-[10px] text-slate-500 block">Scale 0 - 100</span>
+              </div>
+
+              <!-- Severity Classification Tier -->
+              <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-center">
+                <span class="text-xs text-slate-500 block mb-1">Classification</span>
+                <span id="metric-severity-level" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 inline-block">--</span>
+                <span id="metric-severity-desc" class="text-[10px] text-slate-500 block mt-1">Pending scan</span>
+              </div>
+
+              <!-- Total Items Detected -->
+              <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-center">
+                <span class="text-xs text-slate-500 block mb-1">Litter Items</span>
+                <span id="metric-total-items" class="text-2xl font-bold text-emerald-700">--</span>
+                <span class="text-[10px] text-slate-500 block">Objects localized</span>
+              </div>
+
+              <!-- Mean AI Confidence -->
+              <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-center">
+                <span class="text-xs text-slate-500 block mb-1">Mean Confidence</span>
+                <span id="metric-avg-confidence" class="text-2xl font-bold text-blue-700">--</span>
+                <span class="text-[10px] text-slate-500 block">Detection certainty</span>
+              </div>
+
+            </div>
+
+            <!-- Actionable Cleanup Priority Alert Box -->
+            <div id="priority-alert-box" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start space-x-3">
+              <div class="p-2 rounded-lg bg-amber-100 text-amber-700">
+                <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+              </div>
+              <div class="flex-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-800">Recommended Cleanup Priority:</span>
+                  <span id="metric-cleanup-priority" class="text-xs font-bold text-amber-800">Routine</span>
+                </div>
+                <p id="metric-cleanup-guidance" class="text-xs text-slate-600 mt-0.5">
+                  Scan an image to calculate recommended municipal intervention and response timeframe.
+                </p>
+              </div>
+            </div>
+
+            <!-- Detected Categories Breakdown Pills -->
+            <div>
+              <span class="text-xs font-semibold text-slate-700 mb-2 block">Categorized Waste Objects</span>
+              <div id="category-pills-container" class="flex flex-wrap gap-2">
+                <span class="text-xs text-slate-400 italic">No items scanned yet.</span>
+              </div>
+            </div>
+
+            <!-- Environmental Estimation Disclaimer Notice -->
+            <p class="text-[11px] text-slate-500 leading-relaxed border-t border-slate-200 pt-2">
+              <span class="font-semibold text-slate-700">Notice:</span> Image-based severity is an optical surface estimation based on detected litter count, area coverage, and environmental hazard persistence. It is not a direct laboratory measurement of waste mass or chemical toxicity.
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- TAB 2: INTERACTIVE LITTER HOTSPOT MAP                    -->
+    <!-- ======================================================== -->
+    <div id="tab-map" class="tab-content hidden space-y-4">
+      
+      <!-- Map Header & Filter Toolbar -->
+      <div class="clean-card p-4 bg-white border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        
+        <!-- Left: Filters -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          
+          <!-- Severity Filter -->
+          <select id="filter-severity" onchange="applyMapFilters()" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-emerald-700">
+            <option value="ALL">Severity: All Levels</option>
+            <option value="HIGH">High Severity (Red)</option>
+            <option value="MEDIUM">Medium Severity (Amber)</option>
+            <option value="LOW">Low Severity (Blue)</option>
+            <option value="CLEAN">Clean / Pristine (Green)</option>
+          </select>
+
+          <!-- Category Filter -->
+          <select id="filter-category" onchange="applyMapFilters()" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-emerald-700">
+            <option value="all">Category: All Waste</option>
+            <option value="plastic_bottle">Plastic Bottles</option>
+            <option value="plastic_bag">Plastic Bags & Film</option>
+            <option value="food_packaging">Food Packaging</option>
+            <option value="aluminum_can">Aluminum Cans</option>
+            <option value="paper_cardboard">Paper & Cardboard</option>
+            <option value="cup_drink">Beverage Cups</option>
+          </select>
+
+          <!-- Status Filter -->
+          <select id="filter-status" onchange="applyMapFilters()" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-emerald-700">
+            <option value="all">Status: All Reports</option>
+            <option value="unresolved">Unresolved Pending</option>
+            <option value="in_progress">In Progress</option>
+            <option value="resolved">Resolved / Cleaned Up</option>
+          </select>
+
+          <!-- Time Window -->
+          <select id="filter-time" onchange="applyMapFilters()" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-emerald-700">
+            <option value="all">Time: All Time</option>
+            <option value="today">Past 24 Hours</option>
+            <option value="week">Past 7 Days</option>
+            <option value="month">Past 30 Days</option>
+          </select>
+
+        </div>
+
+        <!-- Right: Map Layer Toggles & Actions -->
+        <div class="flex items-center space-x-2">
+          
+          <!-- Heatmap Layer Toggle -->
+          <button id="btn-toggle-heatmap" onclick="toggleHeatmapLayer()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-xs font-medium text-slate-700 flex items-center space-x-1.5 transition">
+            <i data-lucide="flame" class="w-3.5 h-3.5 text-orange-600"></i>
+            <span id="heatmap-btn-label">Heatmap: ON</span>
+          </button>
+
+          <!-- Hotspot Halos Toggle -->
+          <button id="btn-toggle-halos" onclick="toggleHotspotHalos()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-xs font-medium text-slate-700 flex items-center space-x-1.5 transition">
+            <i data-lucide="circle-dot" class="w-3.5 h-3.5 text-rose-600"></i>
+            <span id="halos-btn-label">Clusters: ON</span>
+          </button>
+
+          <!-- Pin Drop Report Mode -->
+          <button id="btn-pin-drop-mode" onclick="togglePinDropMode()" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-xs font-semibold text-emerald-800 flex items-center space-x-1.5 transition">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-700"></i>
+            <span id="pin-drop-label">Drop Pin</span>
+          </button>
+
+          <!-- Reset View -->
+          <button onclick="resetMapView()" class="p-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-600 hover:text-slate-900 transition" title="Center Campus">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- Main Map Viewport -->
+      <div class="relative w-full h-[600px] rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+        <div id="main-leaflet-map" class="w-full h-full z-10"></div>
+
+        <!-- Floating Legend Pill -->
+        <div class="absolute bottom-4 left-4 z-20 bg-white/95 backdrop-blur-sm p-3 rounded-xl border border-slate-200 text-xs space-y-1.5 shadow-md max-w-xs text-slate-800">
+          <div class="font-bold text-slate-900 flex items-center justify-between">
+            <span>Severity Legend</span>
+            <span class="text-[10px] text-slate-500 font-normal">Click marker to inspect</span>
+          </div>
+          <div class="flex items-center space-x-3 text-[11px]">
+            <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-rose-500 mr-1.5"></span> High (70-100)</span>
+            <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-amber-500 mr-1.5"></span> Med (35-69)</span>
+            <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-blue-500 mr-1.5"></span> Low (1-34)</span>
+            <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-emerald-600 mr-1.5"></span> Cleaned</span>
+          </div>
+        </div>
+
+        <!-- Floating Reports Counter Pill -->
+        <div class="absolute top-4 right-4 z-20 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-slate-200 text-xs text-slate-700 flex items-center space-x-2 shadow-sm font-medium">
+          <i data-lucide="eye" class="w-3.5 h-3.5 text-emerald-700"></i>
+          <span id="map-reports-count">Loading observations...</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- TAB 3: INNOVATIVE HOTSPOT INTELLIGENCE ENGINE            -->
+    <!-- ======================================================== -->
+    <div id="tab-hotspots" class="tab-content hidden space-y-6">
+      
+      <!-- Hotspot Engine Banner -->
+      <div class="clean-card p-6 bg-white border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center space-x-2.5">
+            <span class="p-2 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">
+              <i data-lucide="flame" class="w-5 h-5"></i>
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Hotspot Intelligence Engine</h2>
+          </div>
+          <p class="text-slate-600 text-sm mt-1 max-w-2xl">
+            Goes beyond plotting points: Executes geospatial DBSCAN density clustering and calculates the multidimensional Hotspot Priority Index (HPI) considering frequency, severity, recency, and recurrence.
+          </p>
+        </div>
+        <button onclick="refreshHotspotAnalytics()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-700 flex items-center space-x-1.5 transition self-start md:self-center shadow-xs">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-slate-600"></i>
+          <span>Recompute Spatial Clusters</span>
+        </button>
+      </div>
+
+      <!-- Formula Transparency Card -->
+      <div class="clean-card p-5 bg-white border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-slate-900 flex items-center">
+            <i data-lucide="binary" class="w-4 h-4 mr-2 text-emerald-700"></i>
+            Configurable Hotspot Priority Index (HPI) Mathematical Formula
+          </h3>
+          <span class="text-xs font-mono text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+            DBSCAN ε=80m, min_pts=2
+          </span>
+        </div>
+        <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 font-mono text-xs text-slate-700 overflow-x-auto">
+          HPI = clamp(0.30 × Frequency_norm + 0.35 × Severity_avg + 0.20 × Recency_decay + 0.15 × Unresolved_ratio, 0, 100)
+          <span class="text-emerald-700 block mt-1">+ 10% Chronic Recurrence Multiplier if observed across multiple distinct days (Confirmed Hotspot)</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+            <span class="text-slate-500 block font-medium">Frequency Weight</span>
+            <span class="text-emerald-700 font-bold">30% (Volume Density)</span>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+            <span class="text-slate-500 block font-medium">Severity Weight</span>
+            <span class="text-rose-600 font-bold">35% (Hazard Persistence)</span>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+            <span class="text-slate-500 block font-medium">Recency Decay</span>
+            <span class="text-blue-600 font-bold">20% (Half-life = 7 Days)</span>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+            <span class="text-slate-500 block font-medium">Unresolved Backlog</span>
+            <span class="text-amber-600 font-bold">15% (Action Urgency)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top 5 Ranked Hotspots Cards -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-bold text-slate-900 flex items-center">
+            <i data-lucide="trophy" class="w-4 h-4 mr-2 text-amber-600"></i>
+            Top 5 Ranked Environmental Hotspots (Priority Dispatch)
+          </h3>
+          <span class="text-xs text-slate-500">Ranked from highest to lowest municipal priority</span>
+        </div>
+
+        <div id="top-hotspots-container" class="space-y-3">
+          <!-- Populated by JavaScript -->
+          <div class="text-center py-10 text-slate-400">Computing spatial DBSCAN clusters...</div>
+        </div>
+      </div>
+
+      <!-- Full DBSCAN Spatial Clusters Table -->
+      <div class="clean-card p-5 bg-white border border-slate-200 space-y-4">
+        <h3 class="text-sm font-semibold text-slate-900 flex items-center">
+          <i data-lucide="layers" class="w-4 h-4 mr-2 text-blue-600"></i>
+          All Geographically Clustered Observation Zones
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs text-slate-700">
+            <thead class="bg-slate-100 uppercase text-[10px] text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-4">Cluster ID</th>
+                <th class="py-3 px-4">Location Centroid</th>
+                <th class="py-3 px-4">Classification</th>
+                <th class="py-3 px-4">Reports Count</th>
+                <th class="py-3 px-4">Avg Severity</th>
+                <th class="py-3 px-4">Dominant Waste</th>
+                <th class="py-3 px-4">HPI Score</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="clusters-table-body" class="divide-y divide-slate-100 font-mono">
+              <!-- Populated by JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- TAB 4: SMART CLEANUP RECOMMENDATION & VERIFICATION       -->
+    <!-- ======================================================== -->
+    <div id="tab-dispatch" class="tab-content hidden space-y-6">
+      
+      <!-- Dispatch Header -->
+      <div class="clean-card p-6 bg-white border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center space-x-2.5">
+            <span class="p-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">
+              <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Smart Cleanup Dispatch & Verification</h2>
+          </div>
+          <p class="text-slate-600 text-sm mt-1 max-w-2xl">
+            Translates AI detections into practical civic actions: generates customized work orders, recommends preventative bin placements, and performs before & after cleanup efficiency audits.
+          </p>
+        </div>
+      </div>
+
+      <!-- Two Subsections: Active Work Orders & Before/After Verification -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Column: Active Recommendations & Work Orders (7 cols) -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-slate-900 flex items-center">
+              <i data-lucide="wrench" class="w-4 h-4 mr-2 text-emerald-700"></i>
+              Active Municipal & Campus Intervention Tickets
+            </h3>
+            <span class="text-xs text-slate-500">Auto-generated via Rule Engine</span>
+          </div>
+
+          <div id="work-orders-list" class="space-y-4">
+            <!-- Populated by JavaScript -->
+            <div class="text-center py-10 text-slate-400">Loading active tickets...</div>
+          </div>
+        </div>
+
+        <!-- Right Column: Before & After Cleanup Verification Tool (5 cols) -->
+        <div class="lg:col-span-5 space-y-4">
+          
+          <div class="clean-card p-5 bg-white border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-slate-900 flex items-center">
+                <i data-lucide="check-circle" class="w-4 h-4 mr-2 text-emerald-700"></i>
+                Before & After Cleanup Verification
+              </h3>
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                AI Audit
+              </span>
+            </div>
+
+            <p class="text-xs text-slate-600">
+              Select an unresolved report, upload a photo taken after janitorial maintenance, and let EcoVision AI verify litter reduction efficiency.
+            </p>
+
+            <!-- Select Incident to Verify -->
+            <div>
+              <label class="text-xs text-slate-600 mb-1 block font-medium">Select Unresolved Litter Incident</label>
+              <select id="verify-incident-select" onchange="onSelectVerifyIncident(this.value)" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-emerald-700">
+                <option value="">-- Choose Incident to Verify --</option>
+              </select>
+            </div>
+
+            <!-- Before Incident Snapshot Preview -->
+            <div id="verify-before-preview" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-slate-800">Initial State (Before):</span>
+                <span id="verify-before-sev" class="font-bold text-rose-600">Severity: 78</span>
+              </div>
+              <div class="h-32 rounded-lg overflow-hidden bg-slate-100 flex items-center justify-center border border-slate-200">
+                <img id="verify-before-img" src="" alt="Before" class="h-full w-full object-cover">
+              </div>
+            </div>
+
+            <!-- Upload Post-Cleanup Photo Dropzone -->
+            <div>
+              <label class="text-xs text-slate-600 mb-1 block font-medium">Upload Post-Cleanup Photograph</label>
+              <div id="verify-drop-zone" class="border-2 border-dashed border-slate-300 hover:border-emerald-700 bg-slate-50/70 rounded-xl p-4 text-center cursor-pointer transition flex flex-col items-center justify-center min-h-[110px]">
+                <input type="file" id="verify-image-input" accept="image/jpeg,image/png,image/webp" class="hidden">
+                <i data-lucide="camera" class="w-6 h-6 text-emerald-700 mb-1"></i>
+                <span class="text-xs text-slate-800 font-medium">Click to select post-cleanup photo</span>
+                <span class="text-[10px] text-slate-500">or use pre-cleaned benchmark preset</span>
+              </div>
+            </div>
+
+            <!-- Quick use cleaned sample button -->
+            <button onclick="usePreCleanedSampleForVerification()" class="w-full py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition flex items-center justify-center space-x-1.5 border border-slate-200">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-600"></i>
+              <span>Use Clean Benchmark Demonstration Photo</span>
+            </button>
+
+            <!-- Verification Action Button -->
+            <button id="btn-run-verification" onclick="executeCleanupVerification()" disabled class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shadow-xs flex items-center justify-center space-x-2 transition disabled:opacity-50 disabled:cursor-not-allowed">
+              <i data-lucide="check-check" class="w-4 h-4"></i>
+              <span>Verify Cleanup Efficiency with AI</span>
+            </button>
+
+            <!-- Verification Results Box -->
+            <div id="verify-result-box" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-900">Verification Status: Verified Clean</span>
+                <span id="verify-efficiency-badge" class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-700 text-white">100% Reduction</span>
+              </div>
+              <p id="verify-summary-text" class="text-xs text-emerald-900 leading-relaxed">
+                Post-cleanup image confirmed 0 visible litter items. Incident marked as Resolved in database!
+              </p>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- TAB 5: ENVIRONMENTAL IMPACT & ANALYTICS                  -->
+    <!-- ======================================================== -->
+    <div id="tab-analytics" class="tab-content hidden space-y-6">
+      
+      <!-- Analytics Header -->
+      <div class="clean-card p-6 bg-white border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center space-x-2.5">
+            <span class="p-2 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">
+              <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Environmental Impact & Sustainability Analytics</h2>
+          </div>
+          <p class="text-slate-600 text-sm mt-1 max-w-2xl">
+            Real-time environmental metrics, waste diversion estimates, carbon emission offsets, and longitudinal severity tracking across the campus.
+          </p>
+        </div>
+      </div>
+
+      <!-- High-Impact KPI Metric Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        
+        <div class="clean-card p-4 bg-white border border-slate-200">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-medium">Total Litter Cataloged</span>
+            <i data-lucide="package" class="w-4 h-4 text-emerald-700"></i>
+          </div>
+          <span id="kpi-total-items" class="text-2xl font-bold text-slate-900">--</span>
+          <span class="text-[10px] text-slate-500 block mt-1">Individual items detected</span>
+        </div>
+
+        <div class="clean-card p-4 bg-white border border-slate-200">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-medium">Est. Waste Diverted</span>
+            <i data-lucide="scale" class="w-4 h-4 text-blue-700"></i>
+          </div>
+          <span id="kpi-total-weight" class="text-2xl font-bold text-blue-700">-- kg</span>
+          <span class="text-[10px] text-slate-500 block mt-1">EPA weight factors</span>
+        </div>
+
+        <div class="clean-card p-4 bg-white border border-slate-200">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-medium">Plastic Diverted</span>
+            <i data-lucide="recycle" class="w-4 h-4 text-purple-700"></i>
+          </div>
+          <span id="kpi-plastic-weight" class="text-2xl font-bold text-purple-700">-- kg</span>
+          <span class="text-[10px] text-slate-500 block mt-1">Bottles & film plastics</span>
+        </div>
+
+        <div class="clean-card p-4 bg-white border border-slate-200">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-medium">CO₂ Offset Saved</span>
+            <i data-lucide="cloud-off" class="w-4 h-4 text-emerald-700"></i>
+          </div>
+          <span id="kpi-co2-offset" class="text-2xl font-bold text-emerald-700">-- kg</span>
+          <span class="text-[10px] text-slate-500 block mt-1">Lifecycle recycling offset</span>
+        </div>
+
+        <div class="clean-card p-4 bg-white border border-slate-200">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-medium">Resolution Rate</span>
+            <i data-lucide="check-circle" class="w-4 h-4 text-teal-700"></i>
+          </div>
+          <span id="kpi-resolution-rate" class="text-2xl font-bold text-teal-700">--%</span>
+          <span class="text-[10px] text-slate-500 block mt-1">Incidents remediated</span>
+        </div>
+
+      </div>
+
+      <!-- Graphical Charts Section -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Waste Category Breakdown Doughnut (5 cols) -->
+        <div class="lg:col-span-5 clean-card p-5 bg-white border border-slate-200 space-y-3">
+          <h3 class="text-sm font-semibold text-slate-900 flex items-center">
+            <i data-lucide="pie-chart" class="w-4 h-4 mr-2 text-emerald-700"></i>
+            Material Category Composition
+          </h3>
+          <div class="w-full aspect-square max-h-[290px] flex items-center justify-center">
+            <canvas id="category-doughnut-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- 14-Day Longitudinal Activity & Severity Line Chart (7 cols) -->
+        <div class="lg:col-span-7 clean-card p-5 bg-white border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-slate-900 flex items-center">
+              <i data-lucide="trending-up" class="w-4 h-4 mr-2 text-blue-700"></i>
+              14-Day Environmental Severity & Incident Timeline
+            </h3>
+            <span class="text-[10px] text-slate-500">Moving Average Trend</span>
+          </div>
+          <div class="w-full aspect-[16/9] max-h-[290px] flex items-center justify-center">
+            <canvas id="timeline-line-chart"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- TAB 6: NEW - COLLEGE SUPERVISOR EMERGENCY ALERT DASHBOARD-->
+    <!-- ======================================================== -->
+    <div id="tab-supervisor" class="tab-content hidden space-y-6">
+      
+      <!-- Supervisor Profile Header Card -->
+      <div class="clean-card p-6 bg-white border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        
+        <div class="flex items-start space-x-4">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-700 text-white flex items-center justify-center text-xl font-bold flex-shrink-0 shadow-xs">
+            SM
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center space-x-2.5 flex-wrap">
+              <h2 id="supervisor-name" class="text-xl font-bold text-slate-900">Dr. Sarah Mitchell</h2>
+              <span id="supervisor-duty-status" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 mr-1.5"></span>Active On Duty
+              </span>
+              <span class="px-2 py-0.5 text-xs rounded bg-slate-100 text-slate-700 border border-slate-200 font-mono">
+                ID: SUP-ENV-2026
+              </span>
+            </div>
+            <p id="supervisor-title" class="text-xs font-medium text-slate-700">Campus Environmental & Facilities Supervisor</p>
+            <p id="supervisor-dept" class="text-xs text-slate-500">Department of Environmental Safety & Facilities Management</p>
+            <div class="flex items-center space-x-4 text-xs text-slate-500 pt-0.5">
+              <span class="flex items-center"><i data-lucide="mail" class="w-3.5 h-3.5 mr-1 text-slate-400"></i><span id="supervisor-email">supervisor.mitchell@greencampus.edu</span></span>
+              <span class="hidden sm:flex items-center"><i data-lucide="phone" class="w-3.5 h-3.5 mr-1 text-slate-400"></i><span id="supervisor-phone">+1 (555) 019-4821</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row md:flex-col items-start md:items-end space-y-2">
+          <span id="supervisor-threshold-badge" class="px-3 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-200 text-xs font-semibold">
+            Alert Threshold: ≥ 4 Items or High Severity (≥ 70)
+          </span>
+          <button onclick="openSupervisorProfileModal()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-medium flex items-center space-x-1.5 transition">
+            <i data-lucide="key" class="w-3.5 h-3.5 text-slate-500"></i>
+            <span>View Demo Credentials</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Supervisor Metrics Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        
+        <div class="clean-card p-4 bg-white border border-slate-200">
+          <div class="flex items-center justify-between text-slate-500 mb-1">
+            <span class="text-xs font-medium">Total High Litter Alerts</span>
+            <i data-lucide="bell" class="w-4 h-4 text-slate-400"></i>
+          </div>
+          <span id="metric-total-alerts" class="text-2xl font-bold text-slate-900">0</span>
+          <span class="text-[10px] text-slate-500 block mt-1">Threshold breach incidents</span>
+        </div>
+
+        <div class="clean-card p-4 bg-white border border-slate-200 border-l-4 border-l-rose-600">
+          <div class="flex items-center justify-between text-slate-500 mb-1">
+            <span class="text-xs font-medium">Pending Action Required</span>
+            <i data-lucide="alert-octagon" class="w-4 h-4 text-rose-600"></i>
+          </div>
+          <span id="metric-pending-alerts" class="text-2xl font-bold text-rose-600">0</span>
+          <span class="text-[10px] text-slate-500 block mt-1">Awaiting supervisor acknowledgement</span>
+        </div>
+
+        <div class="clean-card p-4 bg-white border border-slate-200 border-l-4 border-l-emerald-600">
+          <div class="flex items-center justify-between text-slate-500 mb-1">
+            <span class="text-xs font-medium">Acknowledged & Dispatched</span>
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-700"></i>
+          </div>
+          <span id="metric-ack-alerts" class="text-2xl font-bold text-emerald-700">0</span>
+          <span class="text-[10px] text-slate-500 block mt-1">Remediated with logged action note</span>
+        </div>
+
+      </div>
+
+      <!-- Emergency Notifications Stream -->
+      <div class="space-y-4">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 flex items-center">
+              <i data-lucide="alert-triangle" class="w-4 h-4 mr-2 text-rose-600"></i>
+              Campus High Litter Emergency Notifications
+            </h3>
+            <p class="text-xs text-slate-500">Automatically dispatched when optical detection volume exceeds 4 items or severity reaches High level.</p>
+          </div>
+
+          <!-- Alert Filters -->
+          <div class="flex items-center space-x-1.5 self-start sm:self-auto">
+            <button onclick="filterSupervisorAlerts('ALL')" id="filter-alert-btn-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white shadow-xs transition">
+              All Alerts
+            </button>
+            <button onclick="filterSupervisorAlerts('PENDING_ACTION')" id="filter-alert-btn-pending_action" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 transition">
+              Pending Action
+            </button>
+            <button onclick="filterSupervisorAlerts('ACKNOWLEDGED')" id="filter-alert-btn-acknowledged" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 transition">
+              Acknowledged
+            </button>
+          </div>
+        </div>
+
+        <!-- Alert Cards Container -->
+        <div id="supervisor-alerts-list" class="space-y-3">
+          <!-- Populated by supervisor.js -->
+          <div class="text-center py-8 text-slate-400">Loading emergency notifications...</div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: SUPERVISOR ACKNOWLEDGE ALERT                      -->
+  <!-- ======================================================== -->
+  <div id="acknowledge-modal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="clean-card w-full max-w-lg bg-white rounded-2xl border border-slate-200 shadow-xl p-6 space-y-4">
+      
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div class="flex items-center space-x-2">
+          <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
+            <i data-lucide="check-square" class="w-4 h-4"></i>
+          </div>
+          <h3 id="ack-modal-alert-uid" class="text-sm font-bold text-slate-900">Acknowledge Emergency Alert</h3>
+        </div>
+        <button onclick="closeAcknowledgeModal()" class="text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <p id="ack-modal-details" class="text-xs text-slate-600">Location details and quantity...</p>
+
+        <div>
+          <label class="text-xs text-slate-700 font-semibold mb-1 block">Supervisor Action & Remediating Notes</label>
+          <textarea id="ack-modal-note-input" rows="3" class="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs text-slate-800 focus:outline-none focus:border-emerald-700"></textarea>
+          <span class="text-[11px] text-slate-500">This note and your supervisor timestamp will be recorded in the campus remediation audit log.</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end space-x-2 pt-2 border-t border-slate-200">
+        <button onclick="closeAcknowledgeModal()" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">
+          Cancel
+        </button>
+        <button id="btn-confirm-ack" onclick="confirmAlertAcknowledgement()" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shadow-xs transition flex items-center space-x-1.5">
+          <i data-lucide="check" class="w-4 h-4"></i>
+          <span>Confirm Acknowledgement</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: SUPERVISOR DEMO ACCOUNT CREDENTIALS               -->
+  <!-- ======================================================== -->
+  <div id="supervisor-profile-modal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="clean-card w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div class="flex items-center space-x-2">
+          <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center">
+            <i data-lucide="shield" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-sm font-bold text-slate-900">College Supervisor Demo Profile</h3>
+        </div>
+        <button onclick="closeSupervisorProfileModal()" class="text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-700">
+        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="flex justify-between"><span class="text-slate-500">Official Name:</span> <strong class="text-slate-900">Dr. Sarah Mitchell</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Role:</span> <strong class="text-slate-900">Campus Facilities & Safety Supervisor</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Supervisor ID:</span> <span class="font-mono text-slate-800">SUP-ENV-2026</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Department:</span> <span class="text-slate-800">Environmental Safety & Facilities</span></div>
+        </div>
+
+        <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 space-y-1.5">
+          <span class="font-bold text-emerald-900 block">Demonstration Login Credentials</span>
+          <div class="flex justify-between"><span class="text-emerald-800">Email:</span> <span class="font-mono text-emerald-950 font-bold">supervisor.mitchell@greencampus.edu</span></div>
+          <div class="flex justify-between"><span class="text-emerald-800">Password:</span> <span class="font-mono text-emerald-950 font-bold">supervisor2026</span></div>
+        </div>
+
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          Simulated institutional account for demonstration and grading. All high-quantity litter detections automatically trigger real-time notifications to this account.
+        </p>
+      </div>
+
+      <div class="flex justify-end pt-2 border-t border-slate-200">
+        <button onclick="closeSupervisorProfileModal()" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-xs transition">
+          Close Window
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: SCIENTIFIC SEVERITY & HPI FORMULA BREAKDOWN       -->
+  <!-- ======================================================== -->
+  <div id="formula-modal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="clean-card w-full max-w-2xl bg-white rounded-2xl border border-slate-200 shadow-xl p-6 space-y-5">
+      
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div class="flex items-center space-x-2.5">
+          <div class="p-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">
+            <i data-lucide="calculator" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-900">Scientific Scoring & Severity Formulas</h3>
+        </div>
+        <button onclick="closeFormulaModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-xs text-slate-700 max-h-[70vh] overflow-y-auto pr-2">
+        
+        <!-- Formula 1: Litter Severity Score -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <h4 class="font-bold text-emerald-800 text-sm flex items-center">
+            1. Optical Litter Severity Score (0 to 100)
+          </h4>
+          <p class="leading-relaxed text-slate-600">
+            Computed per photograph by combining item counts, confidence, EPA hazard persistence weights, and total surface area ratio:
+          </p>
+          <div class="p-2.5 bg-white border border-slate-200 rounded-lg font-mono text-emerald-900">
+            Severity = min(100, round( Σ (w_category_i × confidence_i × 11.0) + (Area_ratio × 140.0) ))
+          </div>
+          <ul class="list-disc pl-4 space-y-1 text-slate-600">
+            <li><strong class="text-slate-800">Plastic Bags & Film:</strong> w = 1.45 (500-year degradation, wildlife entrapment risk)</li>
+            <li><strong class="text-slate-800">Plastic Bottles:</strong> w = 1.35 (450-year degradation, microplastics hazard)</li>
+            <li><strong class="text-slate-800">Food Packaging:</strong> w = 1.25 (vermin and organic disease vector)</li>
+            <li><strong class="text-slate-800">Aluminum Cans:</strong> w = 1.15 (200-year persistence, 100% recyclable)</li>
+            <li><strong class="text-slate-800">Paper & Cardboard:</strong> w = 0.90 (biodegradable within 2 years)</li>
+          </ul>
+        </div>
+
+        <!-- Formula 2: Hotspot Priority Index (HPI) -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <h4 class="font-bold text-rose-700 text-sm flex items-center">
+            2. Hotspot Priority Index (HPI, Scale 0 to 100)
+          </h4>
+          <p class="leading-relaxed text-slate-600">
+            Uses DBSCAN spatial clustering (radius ε = 80m) to group nearby observations and computes:
+          </p>
+          <div class="p-2.5 bg-white border border-slate-200 rounded-lg font-mono text-rose-900">
+            HPI = 0.30×F_norm + 0.35×Severity_avg + 0.20×Recency_decay + 0.15×Backlog_ratio
+          </div>
+          <p class="text-slate-600">
+            <strong class="text-slate-800">Recency Decay Factor:</strong> Uses exponential half-life decay <span class="font-mono text-slate-800">e^(-0.1 × days)</span> so fresh litter reports trigger faster dispatch.
+          </p>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] leading-relaxed">
+          <strong>Academic & Operational Disclaimer:</strong> Optical image-based severity is an environmental surface estimation, not a direct laboratory measurement of waste tonnage, soil leachate, or toxicology.
+        </div>
+
+      </div>
+
+      <div class="flex justify-end pt-2 border-t border-slate-200">
+        <button onclick="closeFormulaModal()" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-800 transition">
+          Close Guide
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: WEBCAM CAMERA CAPTURE                             -->
+  <!-- ======================================================== -->
+  <div id="webcam-modal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="clean-card w-full max-w-lg bg-white rounded-2xl border border-slate-200 shadow-xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center">
+          <i data-lucide="camera" class="w-4 h-4 mr-2 text-emerald-700"></i>
+          Live Camera Snapshot
+        </h3>
+        <button onclick="closeWebcamModal()" class="text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="relative aspect-video bg-black rounded-xl overflow-hidden flex items-center justify-center">
+        <video id="webcam-video" autoplay playsinline class="w-full h-full object-cover"></video>
+        <canvas id="webcam-canvas" class="hidden"></canvas>
+      </div>
+      <div class="flex items-center space-x-2">
+        <button onclick="captureWebcamFrame()" class="flex-1 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center space-x-2 transition shadow-xs">
+          <i data-lucide="aperture" class="w-4 h-4"></i>
+          <span>Capture & Scan</span>
+        </button>
+        <button onclick="closeWebcamModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs transition">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <!-- Printable Work Order Container -->
+  <div id="printable-work-order" class="hidden"></div>
+
+  <!-- Core JavaScript Modules -->
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/detection.js"></script>
+  <script src="/static/js/map.js"></script>
+  <script src="/static/js/hotspots.js"></script>
+  <script src="/static/js/verification.js"></script>
+  <script src="/static/js/analytics.js"></script>
+  <script src="/static/js/supervisor.js"></script>
+
+  <!-- Initialize Lucide Icons -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>

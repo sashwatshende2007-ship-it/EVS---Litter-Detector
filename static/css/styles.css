@@ -1,0 +1,224 @@
+/* EcoVision AI - Clean Professional Stylesheet
+   Academic & Municipal Environmental Monitoring Theme
+   Palette: Green, White, and Light-Grey
+*/
+
+:root {
+  --primary: #15803D;          /* Deep Emerald Green */
+  --primary-hover: #166534;    /* Darker Green */
+  --primary-light: #DCFCE7;    /* Light Green Tint */
+  --surface: #FFFFFF;          /* Pure White */
+  --bg-page: #F8FAFC;          /* Light Slate/Grey Page Background */
+  --border-subtle: #E2E8F0;    /* Clean Border */
+  --border-medium: #CBD5E1;    /* Input / Card Border */
+  --text-main: #0F172A;        /* Dark Charcoal / Slate */
+  --text-muted: #64748B;       /* Medium Slate */
+  --danger: #DC2626;           /* Professional Crimson */
+  --danger-light: #FEE2E2;     /* Light Red Tint */
+  --warning: #D97706;          /* Amber */
+  --warning-light: #FEF3C7;    /* Light Amber Tint */
+}
+
+/* Base Body */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Header Container */
+.site-header {
+  transition: all 0.2s ease;
+}
+
+/* Nav Tab Button Refinement */
+.tab-btn {
+  position: relative;
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tab-btn.active {
+  background-color: #FFFFFF !important;
+  color: #15803D !important;
+  font-weight: 600 !important;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(226, 232, 240, 0.8) !important;
+}
+
+.tab-btn:not(.active):hover {
+  color: #0F172A;
+  background-color: rgba(255, 255, 255, 0.65);
+}
+
+/* Pulse animation for alert notification badge */
+.alert-pulse-dot {
+  animation: pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.15); }
+}
+
+/* Backward-compatible class aliases so existing code works seamlessly */
+.glass-panel {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
+}
+
+.glass-card {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.875rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.glass-card:hover {
+  border-color: #CBD5E1;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+}
+
+/* Clean Professional Surface Card */
+.clean-card {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.875rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.clean-card:hover {
+  border-color: #CBD5E1;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+}
+
+/* Subtle Modern Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Before / After Image Comparison Split Slider */
+.img-compare-container {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  border-radius: 0.75rem;
+}
+
+.img-compare-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 50%;
+  overflow: hidden;
+  border-right: 2px solid var(--primary);
+}
+
+.img-compare-handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 32px;
+  height: 32px;
+  background: #FFFFFF;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ew-resize;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  z-index: 20;
+}
+
+/* Professional Leaflet Map Custom Styling */
+.leaflet-popup-content-wrapper {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-radius: 0.75rem !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08) !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+  line-height: 1.4 !important;
+}
+
+.leaflet-popup-tip {
+  background: #FFFFFF !important;
+}
+
+.leaflet-container {
+  background: #F8FAFC !important;
+  font-family: inherit !important;
+}
+
+/* Toast Notifications (Light Theme) */
+#toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  min-width: 300px;
+  max-width: 400px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: toast-slide-in 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes toast-slide-in {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* Clean Print Styles for Work Order & Summary Reports */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-work-order, #printable-work-order * {
+    visibility: visible;
+  }
+  #printable-work-order {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    color: #0F172A !important;
+    background: #FFFFFF !important;
+    padding: 24px;
+  }
+}

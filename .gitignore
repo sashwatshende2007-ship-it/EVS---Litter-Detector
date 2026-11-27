@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# Local SQLite database & runtime uploads
+data/*.db
+static/uploads/
+!static/uploads/.gitkeep
+
+# Unused large weights & Ultralytics local cache
+models/waste_yolov8n.pt
+models/Ultralytics/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

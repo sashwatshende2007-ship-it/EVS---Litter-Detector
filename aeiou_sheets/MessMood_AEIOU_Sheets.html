@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MessMood — AEIOU Framework Summary Sheets</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+  
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #0f172a;
+    color: #1e293b;
+    padding: 30px 15px;
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .page-header {
+    text-align: center;
+    color: #f8fafc;
+    margin-bottom: 35px;
+  }
+  .page-header h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: #38bdf8;
+    margin-bottom: 8px;
+  }
+  .page-header p {
+    font-size: 1.05rem;
+    color: #94a3b8;
+  }
+  .print-btn {
+    display: inline-block;
+    margin-top: 15px;
+    background: #0284c7;
+    color: #fff;
+    padding: 10px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: background 0.2s;
+  }
+  .print-btn:hover { background: #0369a1; }
+
+  /* Sheet Card */
+  .sheet-card {
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
+    margin-bottom: 50px;
+    overflow: hidden;
+    page-break-after: always;
+  }
+
+  /* Sheet Header Table */
+  .meta-header {
+    background: #1e293b;
+    color: #ffffff;
+    padding: 16px 24px;
+    display: grid;
+    grid-template-columns: 2fr 3fr 1.5fr;
+    gap: 15px;
+    align-items: center;
+    border-bottom: 4px solid #0284c7;
+  }
+  .meta-header .brand {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #38bdf8;
+    letter-spacing: 0.5px;
+  }
+  .meta-header .project {
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  .meta-header .project span { color: #facc15; }
+  .meta-header .sheet-badge {
+    text-align: right;
+    font-size: 0.95rem;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.12);
+    padding: 6px 14px;
+    border-radius: 6px;
+    justify-self: end;
+  }
+
+  .sub-header {
+    background: #f1f5f9;
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.95rem;
+    color: #475569;
+    border-bottom: 1px solid #cbd5e1;
+    font-weight: 500;
+  }
+  .sub-header strong { color: #0f172a; }
+
+  /* Sheet Grid Content */
+  .sheet-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1.15fr;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .sheet-cell {
+    padding: 24px;
+  }
+  .sheet-cell.border-right {
+    border-right: 1px solid #e2e8f0;
+  }
+  .cell-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+  .cell-title .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #0284c7;
+    display: inline-block;
+  }
+
+  /* Observations List */
+  .obs-list {
+    list-style: none;
+  }
+  .obs-list li {
+    margin-bottom: 14px;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: #334155;
+    position: relative;
+    padding-left: 28px;
+  }
+  .obs-list li .num {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-weight: 700;
+    color: #0284c7;
+    background: #e0f2fe;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+  }
+  .obs-list li strong {
+    color: #0f172a;
+  }
+
+  /* Key Notes List */
+  .notes-list {
+    list-style: none;
+  }
+  .notes-list li {
+    margin-bottom: 12px;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: #334155;
+    position: relative;
+    padding-left: 22px;
+  }
+  .notes-list li::before {
+    content: "➢";
+    position: absolute;
+    left: 0;
+    color: #0284c7;
+    font-weight: 800;
+  }
+  .notes-list li strong {
+    color: #0f172a;
+  }
+
+  /* Image Box */
+  .image-wrapper {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .image-wrapper img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+  }
+  .image-caption {
+    padding: 10px 14px;
+    background: #f1f5f9;
+    font-size: 0.85rem;
+    color: #475569;
+    border-top: 1px solid #e2e8f0;
+    font-style: italic;
+    line-height: 1.4;
+  }
+
+  /* Bottom Row Split */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1.15fr;
+  }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .page-header, .print-btn { display: none; }
+    .sheet-card {
+      box-shadow: none;
+      border: 1px solid #94a3b8;
+      margin-bottom: 0;
+      page-break-after: always;
+      border-radius: 0;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="page-header">
+    <h1>AEIOU Design Engineering Framework</h1>
+    <p>Project: <strong>MessMood</strong> — Smart Mess Feedback, Menu & Waste Reduction System</p>
+    <button class="print-btn" onclick="window.print()">Print / Export to PDF</button>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- SHEET 1: ACTIVITY SHEET                   -->
+  <!-- ========================================== -->
+  <div class="sheet-card">
+    <div class="meta-header">
+      <div class="brand">AEIOU FRAMEWORK</div>
+      <div class="project">Project Title: <span>MessMood</span></div>
+      <div class="sheet-badge">Sheet No: 1 / 5</div>
+    </div>
+    <div class="sub-header">
+      <div><strong>Sheet Name:</strong> Activity Sheet</div>
+      <div><strong>Group ID:</strong> ____________________</div>
+      <div><strong>Group Name:</strong> ____________________</div>
+    </div>
+    <div class="sheet-grid">
+      <div class="sheet-cell border-right">
+        <div class="cell-title"><span class="dot"></span> General Observations (Activities & Sub-activities)</div>
+        <ul class="obs-list">
+          <li><span class="num">1</span><strong>Menu Discovery & Timetable Check:</strong> Students check morning, afternoon, and dinner menus with dietary indicators on the MessMood mobile app before heading to the dining hall.</li>
+          <li><span class="num">2</span><strong>Arrival & Crowd Density Inspection:</strong> Observing hall crowd levels and choosing optimal entry times to avoid peak rush hours (12:30–1:45 PM).</li>
+          <li><span class="num">3</span><strong>Queue Navigation & Tokenless Tap:</strong> Entering through segregated vegetarian or non-vegetarian lines and validating meal tokens via quick QR/ID tap.</li>
+          <li><span class="num">4</span><strong>Hot Food Collection & Portions:</strong> Receiving hot roti, dal, sabzi, and rice from stainless steel bain-marie warmers; requesting customized serving sizes.</li>
+          <li><span class="num">5</span><strong>Communal Seating & Social Dining:</strong> Dining together with hostel peers, sharing verbal reactions regarding dish seasoning, aroma, and temperature.</li>
+          <li><span class="num">6</span><strong>1-Tap Instant Mood Rating:</strong> Submitting a 5-second mood emoji (Delighted, Neutral, Disappointed) on the app directly at the dining table via the table QR standee.</li>
+          <li><span class="num">7</span><strong>Granular Quality Scoring:</strong> Providing optional 1-to-5 star ratings for specific parameters: Taste, Cleanliness, Freshness, and Portion Adequacy.</li>
+          <li><span class="num">8</span><strong>Issue Reporting & Proof Capture:</strong> Documenting food quality concerns (e.g. cold food, foreign particle, excess salt) with photo attachments for urgent triage.</li>
+          <li><span class="num">9</span><strong>Tray Clearance & Waste Disposal:</strong> Dropping off stainless steel thalis at the conveyor rack and disposing leftovers in segregated organic waste bins.</li>
+          <li><span class="num">10</span><strong>Kitchen Action & Menu Optimization:</strong> Mess supervisor monitors live incoming dish ratings, instructs cooks for batch seasoning adjustments, and reviews weekly trends.</li>
+        </ul>
+      </div>
+      <div class="sheet-cell">
+        <div class="cell-title"><span class="dot"></span> Sketch / Photo — Summary of Activities</div>
+        <div class="image-wrapper">
+          <img src="doodles/doodle_sheet1_activities.png" alt="MessMood Student Activity Storyboard">
+          <div class="image-caption"><strong>Figure 1.1:</strong> Student Activity Storyboard — Menu discovery, queue collection, communal dining, and instantaneous mood rating via smartphone.</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-grid">
+      <div class="sheet-cell border-right">
+        <div class="cell-title"><span class="dot"></span> Key Features / Special Notes</div>
+        <ul class="notes-list">
+          <li><strong>Live Dynamic Menu:</strong> Real-time meal roster with nutritional info, spice meter, and dietary flags (Veg / Non-Veg / Jain).</li>
+          <li><strong>5-Second Mood Telemetry:</strong> Micro-feedback loop minimizing friction so high percentage of diners participate.</li>
+          <li><strong>Multidimensional Star Ratings:</strong> Granular evaluations on Taste, Warmth, Hygiene, and Freshness.</li>
+          <li><strong>Rapid Grievance Triage:</strong> High-priority photo-verified reporting directly pinging kitchen supervisor tablets.</li>
+          <li><strong>Predictive Food Waste Tracking:</strong> Diners RSVP meal status to help kitchen optimize cooking volumes and eliminate food waste.</li>
+          <li><strong>Automated SLA & Auditing:</strong> Objective weekly scorecards replacing easily ignored physical paper registers.</li>
+        </ul>
+      </div>
+      <div class="sheet-cell">
+        <div class="cell-title"><span class="dot"></span> Activity Process Pipeline & System Architecture</div>
+        <div class="image-wrapper">
+          <img src="doodles/doodle_sheet1_features.png" alt="MessMood Activity Pipeline">
+          <div class="image-caption"><strong>Figure 1.2:</strong> End-to-end 5-stage closed feedback and kitchen remediation architecture.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- SHEET 2: ENVIRONMENT SHEET                -->
+  <!-- ========================================== -->
+  <div class="sheet-card">
+    <div class="meta-header">
+      <div class="brand">AEIOU FRAMEWORK</div>
+      <div class="project">Project Title: <span>MessMood</span></div>
+      <div class="sheet-badge">Sheet No: 2 / 5</div>
+    </div>
+    <div class="sub-header">
+      <div><strong>Sheet Name:</strong> Environment Sheet</div>
+      <div><strong>Group ID:</strong> ____________________</div>
+      <div><strong>Group Name:</strong> ____________________</div>
+    </div>
+    <div class="sheet-grid">
+      <div class="sheet-cell border-right">
+        <div class="cell-title"><span class="dot"></span> General Observations (Physical Space & Atmosphere)</div>
+        <ul class="obs-list">
+          <li><span class="num">1</span><strong>Main Dining Hall Floor:</strong> High-ceiling communal hall with durable stainless-steel tables and benches accommodating 300+ diners simultaneously.</li>
+          <li><span class="num">2</span><strong>Serving Counter & Buffet Line:</strong> Stainless steel bain-marie warmers with sneeze guards; partitioned lane stanchions guiding student flow.</li>
+          <li><span class="num">3</span><strong>Kitchen & Cooking Bay:</strong> High-temperature culinary prep zone equipped with industrial cauldrons, tandoors, ventilation hoods, and non-slip tiled flooring.</li>
+          <li><span class="num">4</span><strong>Plate Return & Scullery Station:</strong> Roller conveyor rack where used steel thalis are deposited; high-clatter noise from plate handling.</li>
+          <li><span class="num">5</span><strong>Waste Segregation Point:</strong> Labeled organic wet waste drums for scrap food and dry bins for paper napkins adjacent to tray wash area.</li>
+          <li><span class="num">6</span><strong>Handwash & Sanitation Stations:</strong> Wall-mounted washbasins with foot-pedal/sensor faucets, liquid soap dispensers, and automated hand dryers.</li>
+          <li><span class="num">7</span><strong>Acoustic & Noise Profile:</strong> Sound reverberation varying from quiet early mornings (55 dB) to intense peak lunch hours (75–84 dB).</li>
+          <li><span class="num">8</span><strong>Thermal Comfort & Ventilation:</strong> Large ceiling fans, open window cross-breezes, and exhaust systems keeping dining comfortable across seasons.</li>
+          <li><span class="num">9</span><strong>Entrance & Digital Touchpoints:</strong> Entrance vestibule featuring acrylic QR standees, daily meal board, and hygiene guidelines.</li>
+          <li><span class="num">10</span><strong>Hostel Living Quarters:</strong> External environment where residents view upcoming menus and plan meal schedules before walking to the mess.</li>
+        </ul>
+      </div>
+      <div class="sheet-cell">
+        <div class="cell-title"><span class="dot"></span> Scenes / Photos of Environment Related to Concept</div>
+        <div class="image-wrapper">
+          <img src="doodles/doodle_sheet2_environments.png" alt="MessMood Environment Spatial Layout">
+          <div class="image-caption"><strong>Figure 2.1:</strong> Architectural isometric cutaway showing the 5 key zones: Entrance, Serving Counters, Kitchen Bay, Dining Hall, and Plate Disposal.</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-grid">
+      <div class="sheet-cell border-right">
+        <div class="cell-title"><span class="dot"></span> Key Features / Special Notes</div>
+        <ul class="notes-list">
+          <li><strong>Peak-Time Crowd Optimization:</strong> Real-time crowd indicator helps smooth out bottleneck rushes across lunch and dinner periods.</li>
+          <li><strong>Temperature Retention:</strong> Bain-marie hot tables keeping food served above 65°C for optimal safety and taste quality.</li>
+          <li><strong>Sanitation Checkpoints:</strong> Visible cleanliness scoring and soap dispensers reinforcing hygienic food handling.</li>
+          <li><strong>Table-Level Access:</strong> Durable QR standees placed on every dining table enable instant feedback without waiting in lines.</li>
+          <li><strong>Segregated Waste Auditing:</strong> Weighing scales at organic bins provide daily leftover statistics to minimize food waste.</li>
+        </ul>
+      </div>
+      <div class="sheet-cell">
+        <div class="cell-title"><span class="dot"></span> Environmental Zones & Ambient Parameters</div>
+        <div class="image-wrapper">
+          <img src="doodles/doodle_sheet2_features.png" alt="MessMood Environmental Zones">
+          <div class="image-caption"><strong>Figure 2.2:</strong> Spatial zone breakdown, acoustic ratings, cleanliness index, and target operational parameters.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- SHEET 3: INTERACTION SHEET                -->
+  <!-- ========================================== -->
+  <div class="sheet-card">
+    <div class="meta-header">
+      <div class="brand">AEIOU FRAMEWORK</div>
+      <div class="project">Project Title: <span>MessMood</span></div>
+      <div class="sheet-badge">Sheet No: 3 / 5</div>
+    </div>
+    <div class="sub-header">
+      <div><strong>Sheet Name:</strong> Interaction Sheet</div>
+      <div><strong>Group ID:</strong> ____________________</div>
+      <div><strong>Group Name:</strong> ____________________</div>
+    </div>
+    <div class="sheet-grid">
+      <div class="sheet-cell border-right">
+        <div class="cell-title"><span class="dot"></span> General Observations (Stakeholder & System Interactions)</div>
+        <ul class="obs-list">
+          <li><span class="num">1</span><strong>Student ↔ Serving Staff:</strong> Courteous verbal exchanges requesting specific portion sizes (e.g. extra curd, lighter rice, hot rotis).</li>
+          <li><span class="num">2</span><strong>Student ↔ Peer Diners:</strong> Social conversations at dining benches comparing today’s meal taste with previous days and coordinating ratings.</li>
+          <li><span class="num">3</span><strong>Student ↔ MessMood Mobile App:</strong> Ultra-fast 3-tap interaction: scan table QR, select mood emoji, and submit review in under 5 seconds.</li>
+          <li><span class="num">4</span><strong>Kitchen Supervisor ↔ Display Tablet:</strong> Kitchen manager monitors live feedback feed; immediate alert pops up if dish satisfaction drops under 3.0.</li>
+          <li><span class="num">5</span><strong>Supervisor ↔ Head Cook:</strong> Supervisor communicates student feedback to culinary staff for mid-service spice, salt, or temperature corrections.</li>
+          <li><span class="num">6</span><strong>Student ↔ Urgent Issue Form:</strong> Direct submission of critical concerns (e.g. foreign matter, spoiled dairy) with photo proof and instant ticket tracking.</li>
+          <li><span class="num">7</span><strong>System ↔ Student Resolution Push:</strong> Automated push notification informing students when reported food concerns have been addressed by the chef.</li>
+          <li><span class="num">8</span><strong>Mess Committee ↔ Admin Analytics:</strong> Student representatives analyze weekly satisfaction curves during mess council audit meetings.</li>
+          <li><span class="num">9</span><strong>Hostel Warden ↔ Caterer / Contractor:</strong> Institutional review of vendor SLA benchmarks, penalizing chronic low ratings and rewarding excellence.</li>
+          <li><span class="num">10</span><strong>Diner ↔ Wastage Awareness Display:</strong> Digital monitor near plate wash highlighting kilograms of food wasted today to drive mindful consumption.</li>
+        </ul>
+      </div>
+      <div class="sheet-cell">
+        <div class="cell-title"><span class="dot"></span> Photos of Market Survey & Interaction</div>
+        <div class="image-wrapper">
+          <img src="doodles/doodle_sheet3_interactions.png" alt="MessMood Stakeholder Interactions">
+          <div class="image-caption"><strong>Figure 3.1:</strong> Multi-stakeholder interaction board showing counter service, peer discussions, kitchen alerts, and warden audits.</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-grid">
+      <div class="sheet-cell border-right">
+        <div class="cell-title"><span class="dot"></span> Key Features / Special Notes</div>
+        <ul class="notes-list">
+          <li><strong>Closed-Loop Feedback Flow:</strong> Every valid student complaint is logged, assigned, and tracked to closure with verified proof.</li>
+          <li><strong>Frictionless Interaction Design:</strong> No complex forms; mood emojis remove cognitive fatigue for tired students.</li>
+          <li><strong>Bidirectional Communication:</strong> Kitchen informs students of menu substitutions in advance to eliminate unpleasant surprises.</li>
+          <li><strong>Privacy & Anonymity:</strong> Honest feedback protected by student anonymity while retaining verified student token validity.</li>
+          <li><strong>Contractor Accountability:</strong> Converts subjective student dissatisfaction into verifiable, auditable performance data.</li>
+        </ul>
+      </div>
+      <div class="sheet-cell">
+        <div class="cell-title"><span class="dot"></span> Stakeholder Interaction Matrix & SLA Loop</div>
+        <div class="image-wrapper">
+          <img src="doodles/doodle_sheet3_features.png" alt="MessMood Interaction Matrix">
+          <div class="image-caption"><strong>Figure 3.2:</strong> Multi-tier interaction channels, real-time alert triggers, and administrative SLA escalation flows.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- SHEET 4: OBJECT SHEET                     -->
+  <!-- ========================================== -->
+  <div class="sheet-card">
+    <div class="meta-header">
+      <div class="brand">AEIOU FRAMEWORK</div>
+      <div class="project">Project Title: <span>MessMood</span></div>
+      <div class="sheet-badge">Sheet No: 4 / 5</div>
+    </div>
+    <div class="sub-header">
+      <div><strong>Sheet Name:</strong> Object Sheet</div>
+      <div><strong>Group ID:</strong> ____________________</div>
+      <div><strong>Group Name:</strong> ____________________</div>
+    </div>
+    <div class="sheet-grid">
+      <div class="sheet-cell border-right">
+        <div class="cell-title"><span class="dot"></span> General Observations (Physical & Digital Objects)</div>
+        <ul class="obs-list">
+          <li><span class="num">1</span><strong>5-Compartment Stainless Steel Thali:</strong> Traditional heavy-gauge partitioned steel plate separating rotis, dal, sabzis, and rice.</li>
+          <li><span class="num">2</span><strong>Dining Utensils & Glassware:</strong> Stainless steel water tumblers, dessert bowls (katori), forks, and sanitized serving ladles.</li>
+          <li><span class="num">3</span><strong>Acrylic QR Table Standees:</strong> Sturdy water-resistant tent cards placed on dining tables carrying encrypted QR codes.</li>
+          <li><span class="num">4</span><strong>Bain-Marie Warming Stations:</strong> Electric commercial food warmers with temperature dials and stainless steel sneeze barriers.</li>
+          <li><span class="num">5</span><strong>Segregated Organic Waste Bins:</strong> Color-coded foot-pedal drums for wet leftover scraps and dry napkin paper disposal.</li>
+          <li><span class="num">6</span><strong>MessMood Student PWA (Mobile App):</strong> Lightweight Progressive Web App loading instantly on Android/iOS without app store friction.</li>
+          <li><span class="num">7</span><strong>Dynamic Digital Menu Card:</strong> Visual UI card showing today's recipes, dietary badges, calorie estimates, and allergen warnings.</li>
+          <li><span class="num">8</span><strong>Interactive 5-State Mood Emoji Slider:</strong> Visual sentiment picker (Delighted, Happy, Neutral, Sad, Frustrated) with micro-animations.</li>
+          <li><span class="num">9</span><strong>Kitchen Supervisor Tablet / Display:</strong> High-contrast touch monitor mounted in kitchen showing live feedback stream and alert counters.</li>
+          <li><span class="num">10</span><strong>Executive Analytics Dashboard:</strong> Web portal featuring time-series satisfaction charts, dish leaderboards, and contractor compliance reports.</li>
+        </ul>
+      </div>
+      <div class="sheet-cell">
+        <div class="cell-title"><span class="dot"></span> List of Inventory with Photos</div>
+        <div class="image-wrapper">
+          <img src="doodles/doodle_sheet4_objects.png" alt="MessMood Objects Inventory Knolling">
+          <div class="image-caption"><strong>Figure 4.1:</strong> Knolling inventory layout showcasing physical dining utensils and digital software interfaces.</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-grid">
+      <div class="sheet-cell border-right">
+        <div class="cell-title"><span class="dot"></span> Key Features / Special Notes</div>
+        <ul class="notes-list">
+          <li><strong>Hybrid Physical-Digital Integration:</strong> Physical table QR codes bridge tangible eating rituals directly into digital telemetry.</li>
+          <li><strong>Durable Infrastructure:</strong> Spill-proof acrylic standees and industrial kitchen tablets survive harsh mess environments.</li>
+          <li><strong>Modular UI Components:</strong> Reusable cards for menu items, sentiment sliders, photo uploaders, and rating stars.</li>
+          <li><strong>Low Bandwidth Architecture:</strong> Optimized PWA architecture operates seamlessly even over patchy hostel Wi-Fi networks.</li>
+          <li><strong>Digital Complaint Receipts:</strong> Generates tamper-proof timestamped tickets with photographic evidence.</li>
+        </ul>
+      </div>
+      <div class="sheet-cell">
+        <div class="cell-title"><span class="dot"></span> Physical & Digital Objects Taxonomy</div>
+        <div class="image-wrapper">
+          <img src="doodles/doodle_sheet4_features.png" alt="MessMood Objects Taxonomy">
+          <div class="image-caption"><strong>Figure 4.2:</strong> Structured classification of physical utensils and digital software touchpoints.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- SHEET 5: USER SHEET                       -->
+  <!-- ========================================== -->
+  <div class="sheet-card">
+    <div class="meta-header">
+      <div class="brand">AEIOU FRAMEWORK</div>
+      <div class="project">Project Title: <span>MessMood</span></div>
+      <div class="sheet-badge">Sheet No: 5 / 5</div>
+    </div>
+    <div class="sub-header">
+      <div><strong>Sheet Name:</strong> User Sheet</div>
+      <div><strong>Group ID:</strong> ____________________</div>
+      <div><strong>Group Name:</strong> ____________________</div>
+    </div>
+    <div class="sheet-grid">
+      <div class="sheet-cell border-right">
+        <div class="cell-title"><span class="dot"></span> General Observations (User Personas & Demographics)</div>
+        <ul class="obs-list">
+          <li><span class="num">1</span><strong>Hostel Residents (Primary Users):</strong> Undergraduates and postgraduates relying on all 4 meals daily; deeply affected by food monotony and taste quality.</li>
+          <li><span class="num">2</span><strong>Day Scholars & Occasional Diners:</strong> Commuting students buying guest meal coupons; prioritize speedy queues and clear price-to-quality value.</li>
+          <li><span class="num">3</span><strong>Special Diet Diners:</strong> Students with dietary needs (Jain meals, vegans, diabetic students, recovery sick diets) requiring transparent ingredient tags.</li>
+          <li><span class="num">4</span><strong>Mess Serving Staff:</strong> Frontline workers handling food distribution during rushes; benefit from polite interactions and orderly lines.</li>
+          <li><span class="num">5</span><strong>Chief Cook & Kitchen Helpers:</strong> Culinary team needing fast, constructive feedback on salt, spice, and oil levels to tune subsequent batches.</li>
+          <li><span class="num">6</span><strong>Mess Supervisor / Manager:</strong> Oversees daily operations, procurement, labor management, and kitchen sanitation compliance.</li>
+          <li><span class="num">7</span><strong>Student Mess Committee Members:</strong> Elected student representatives conducting routine audits, reviewing complaints, and negotiating menus.</li>
+          <li><span class="num">8</span><strong>Hostel Warden / Dean of Student Welfare:</strong> Senior campus administration ensuring student well-being, food safety regulations, and contract SLA compliance.</li>
+          <li><span class="num">9</span><strong>Catering Contractor / Vendor:</strong> Business entity balancing ingredient cost margins, employee wages, and student satisfaction ratings for contract renewal.</li>
+          <li><span class="num">10</span><strong>Campus Health & Safety Inspector:</strong> Medical and hygiene auditors monitoring cleanliness, pest control, water potability, and nutrition standards.</li>
+        </ul>
+      </div>
+      <div class="sheet-cell">
+        <div class="cell-title"><span class="dot"></span> User Personas & Photo Summary</div>
+        <div class="image-wrapper">
+          <img src="doodles/doodle_sheet5_users.png" alt="MessMood Key User Personas">
+          <div class="image-caption"><strong>Figure 5.1:</strong> User persona board highlighting 4 distinct campus archetypes: Resident, Day Scholar, Supervisor, and Warden.</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-grid">
+      <div class="sheet-cell border-right">
+        <div class="cell-title"><span class="dot"></span> Key Features / Special Notes</div>
+        <ul class="notes-list">
+          <li><strong>Role-Tailored Interfaces:</strong> Streamlined 1-tap rating for students; actionable live alert cards for supervisors; macro analytics for wardens.</li>
+          <li><strong>Empowerment Without Conflict:</strong> Enables students to express honest feedback anonymously without fear of conflict with staff.</li>
+          <li><strong>Actionable Kitchen Intelligence:</strong> Replaces demoralizing general complaints with specific tags cooks can actually fix.</li>
+          <li><strong>Transparent Committee Governance:</strong> Democratizes mess management with verified satisfaction data open to student bodies.</li>
+          <li><strong>Health & Diet Inclusivity:</strong> Dedicated dietary preferences support diverse student cultures across campus hostels.</li>
+        </ul>
+      </div>
+      <div class="sheet-cell">
+        <div class="cell-title"><span class="dot"></span> User Classification & Stakeholder Value Matrix</div>
+        <div class="image-wrapper">
+          <img src="doodles/doodle_sheet5_features.png" alt="MessMood User Classification">
+          <div class="image-caption"><strong>Figure 5.2:</strong> Comprehensive stakeholder needs, pain points, and specific MessMood value propositions.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
